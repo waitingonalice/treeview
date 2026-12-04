@@ -12,7 +12,7 @@ tvt
 
 ## Install
 
-Download the archive for your platform from the [latest release](https://github.com/waitingonalice/treeview/releases/latest), extract it, and put `tv` in a folder on your `PATH`.
+The binaries are self-contained, so **you do not need .NET installed**. Download the archive for your platform from the [latest release](https://github.com/waitingonalice/treeview/releases/latest), extract it, and put `tv` in a folder on your `PATH`.
 
 | Platform              | Asset                   |
 | --------------------- | ----------------------- |
@@ -21,6 +21,96 @@ Download the archive for your platform from the [latest release](https://github.
 | Linux (x64)           | `tv-linux-x64.tar.gz`   |
 | Linux (ARM64)         | `tv-linux-arm64.tar.gz` |
 | Windows (x64)         | `tv-win-x64.zip`        |
+
+Not sure which one you need? On macOS and Linux, run `uname -sm`: `Darwin arm64` is `osx-arm64`, `Darwin x86_64` is `osx-x64`, `Linux x86_64` is `linux-x64`, and `Linux aarch64` is `linux-arm64`.
+
+### macOS and Linux
+
+1. Extract the archive. This produces a file named `tv`:
+
+   ```bash
+   tar xzf tv-osx-arm64.tar.gz
+   ```
+
+2. Move it into a folder on your `PATH`:
+
+   ```bash
+   mkdir -p ~/.local/bin
+   mv tv ~/.local/bin/tv
+   ```
+
+   Or install it for all users:
+
+   ```bash
+   sudo mv tv /usr/local/bin/tv
+   ```
+
+3. Make sure `~/.local/bin` is on your `PATH`. If it is not, add this line to `~/.zshrc` (or `~/.bashrc`) and open a new terminal:
+
+   ```bash
+   export PATH="$PATH:$HOME/.local/bin"
+   ```
+
+4. Check that it works:
+
+   ```bash
+   tv --version
+   tv ./ --depth 1
+   ```
+
+Troubleshooting:
+
+- **macOS says the developer cannot be verified.** Browser downloads are quarantined and the binary is unsigned. Remove the flag:
+
+  ```bash
+  xattr -d com.apple.quarantine ~/.local/bin/tv
+  ```
+
+  Downloading with `curl -LO <url>` instead of a browser avoids this.
+
+- **Permission denied.** Make the file executable: `chmod +x ~/.local/bin/tv`.
+- **Command not found.** Open a new terminal, or run `hash -r`. Then check that the folder is listed in `echo $PATH`.
+
+### Windows
+
+1. Unzip `tv-win-x64.zip`. It contains `tv.exe`.
+2. Move `tv.exe` to a folder you will keep, for example `C:\Tools\tv`.
+3. Add that folder to your `PATH`:
+   1. Press the Windows key and search for **Edit environment variables for your account**.
+   2. Select **Path** under user variables and click **Edit**.
+   3. Click **New**, paste `C:\Tools\tv`, and click **OK** on every dialog.
+4. Open a **new** terminal. Terminals that were already open do not see the change.
+5. Check that it works:
+
+   ```powershell
+   tv --version
+   tv .\ --depth 1
+   ```
+
+Windows SmartScreen may warn about an unrecognized app because the binary is unsigned. Choose **More info**, then **Run anyway**.
+
+### Verify the download (optional)
+
+Each release includes a `checksums.txt` file. The hash of your archive should match its line in that file:
+
+```bash
+shasum -a 256 tv-osx-arm64.tar.gz     # macOS
+sha256sum tv-linux-x64.tar.gz         # Linux
+```
+
+```powershell
+Get-FileHash tv-win-x64.zip -Algorithm SHA256     # Windows
+```
+
+### Update and uninstall
+
+To update, download the new release and replace the `tv` file. To uninstall, delete it:
+
+```bash
+rm ~/.local/bin/tv        # macOS and Linux
+```
+
+On Windows, delete `tv.exe` and remove its folder from your `PATH`. Leaving a stale `PATH` entry is harmless.
 
 ## Usage
 
@@ -37,8 +127,6 @@ Running from source:
 dotnet run -- --depth 1 ./
 dotnet run -- ./src -d 2
 ```
-
-Keep the tag in step with `<Version>` in `treeview.csproj`.
 
 ## Development
 
