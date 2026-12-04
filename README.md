@@ -12,7 +12,7 @@ tvt
 
 ## Install
 
-Download a prebuilt binary from the [latest release](https://github.com/waitingonalice/treeview/releases/latest). The binaries are self-contained, so **you do not need .NET installed**.
+Download the archive for your platform from the [latest release](https://github.com/waitingonalice/treeview/releases/latest), extract it, and put `tv` in a folder on your `PATH`.
 
 | Platform              | Asset                   |
 | --------------------- | ----------------------- |
@@ -22,39 +22,7 @@ Download a prebuilt binary from the [latest release](https://github.com/waitingo
 | Linux (ARM64)         | `tv-linux-arm64.tar.gz` |
 | Windows (x64)         | `tv-win-x64.zip`        |
 
-### Verify the install
-
-```bash
-tv --version
-tv --depth 1 ./
-```
-
-```powershell
-Get-FileHash tv-win-x64.zip -Algorithm SHA256   # Windows
-```
-
-### Update and uninstall
-
-To update, download the new release and replace the `tv` file. To uninstall, delete it:
-
-```bash
-rm ~/.local/bin/tv
-```
-
 ## Usage
-
-```
-tv <path> [options]
-```
-
-| Argument / option    | Description                                                                     |
-| -------------------- | ------------------------------------------------------------------------------- |
-| `<path>`             | Directory to display. Defaults to `.` (current directory).                      |
-| `-d`, `--depth <n>`  | Maximum depth to display. Omit it to show the whole tree. Must be 0 or greater. |
-| `-h`, `-?`, `--help` | Show help.                                                                      |
-| `--version`          | Show the version.                                                               |
-
-### Examples
 
 ```bash
 tv                  # whole tree of the current directory
@@ -68,15 +36,6 @@ Running from source:
 ```bash
 dotnet run -- --depth 1 ./
 dotnet run -- ./src -d 2
-```
-
-## Releasing (maintainers)
-
-Pushing a version tag builds binaries for every platform and publishes them, with `checksums.txt`, as a GitHub Release:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
 ```
 
 Keep the tag in step with `<Version>` in `treeview.csproj`.
@@ -104,4 +63,13 @@ To build the binary directly:
 ```bash
 dotnet build -c Release
 ./bin/Release/net10.0/tv --depth 1 ./
+```
+
+## Releasing (maintainers)
+
+Pushing a version tag builds binaries for every platform and publishes them, with `checksums.txt`, as a GitHub Release:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
 ```
