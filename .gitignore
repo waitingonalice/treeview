@@ -487,3 +487,6 @@ dist/
 # Editor / OS
 .zed/
 .DS_Store
+
+# Packed tool output
+nupkg/
