@@ -41,24 +41,6 @@ To update, download the new release and replace the `tv` file. To uninstall, del
 rm ~/.local/bin/tv
 ```
 
-## Build from source
-
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
-
-```bash
-dotnet restore
-dotnet run -- [path] [options]
-```
-
-The `--` separates `dotnet run`'s own arguments from the arguments passed to `tv`.
-
-To build the binary directly:
-
-```bash
-dotnet build -c Release
-./bin/Release/net10.0/tv --depth 1 ./
-```
-
 ## Usage
 
 ```
@@ -88,25 +70,6 @@ dotnet run -- --depth 1 ./
 dotnet run -- ./src -d 2
 ```
 
-## Colors
-
-| Color   | Meaning       |
-| ------- | ------------- |
-| Cyan    | Directory     |
-| Gray    | File          |
-| Magenta | Symbolic link |
-
-## Build your own standalone binary
-
-To build a self-contained single-file binary yourself, instead of downloading a release:
-
-```bash
-dotnet publish -c Release -r osx-arm64 --self-contained -p:PublishSingleFile=true -o dist
-cp dist/tv ~/.local/bin/tv
-```
-
-Common runtime identifiers: `osx-arm64`, `osx-x64`, `linux-x64`, `linux-arm64`, `win-x64`. The binary only runs on the platform it was built for.
-
 ## Releasing (maintainers)
 
 Pushing a version tag builds binaries for every platform and publishes them, with `checksums.txt`, as a GitHub Release:
@@ -123,4 +86,22 @@ Keep the tag in step with `<Version>` in `treeview.csproj`.
 ```bash
 dotnet restore --locked-mode   # restore exactly the versions in packages.lock.json
 dotnet format                  # format the code
+```
+
+## Build from source
+
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```bash
+dotnet restore
+dotnet run -- [path] [options]
+```
+
+The `--` separates `dotnet run`'s own arguments from the arguments passed to `tv`.
+
+To build the binary directly:
+
+```bash
+dotnet build -c Release
+./bin/Release/net10.0/tv --depth 1 ./
 ```
