@@ -89,19 +89,6 @@ Troubleshooting:
 
 Windows SmartScreen may warn about an unrecognized app because the binary is unsigned. Choose **More info**, then **Run anyway**.
 
-### Verify the download (optional)
-
-Each release includes a `checksums.txt` file. The hash of your archive should match its line in that file:
-
-```bash
-shasum -a 256 tv-osx-arm64.tar.gz     # macOS
-sha256sum tv-linux-x64.tar.gz         # Linux
-```
-
-```powershell
-Get-FileHash tv-win-x64.zip -Algorithm SHA256     # Windows
-```
-
 ### Update and uninstall
 
 To update, download the new release and replace the `tv` file. To uninstall, delete it:
