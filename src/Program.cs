@@ -42,7 +42,7 @@ class Program
                 orderBy: orderBy
             ).Traverse();
 
-            // TreePrinter.Print(tree);
+            TreePrinter.Print(tree);
             return 0;
         });
         return root;
