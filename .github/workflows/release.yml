@@ -8,6 +8,12 @@ permissions:
   contents: write
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: dotnet test
   build:
     runs-on: ubuntu-latest
     strategy:
@@ -32,7 +38,7 @@ jobs:
 
       - name: Build
         run: >
-          dotnet publish -c Release -r ${{ matrix.rid }}
+          dotnet publish src/treeview.csproj -c Release -r ${{ matrix.rid }}
           --self-contained -p:PublishSingleFile=true
           -o out
 

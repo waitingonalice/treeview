@@ -1,0 +1,148 @@
+using Treeview.Options;
+using Xunit;
+
+public class FileSystemSorterTests : IDisposable
+{
+    private readonly string _root;
+
+    public FileSystemSorterTests()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "tv-tests-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_root);
+    }
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    private string MakeFile(string name, int bytes, DateTime? modifiedUtc = null)
+    {
+        var path = Path.Combine(_root, name);
+        File.WriteAllBytes(path, new byte[bytes]);
+        if (modifiedUtc is DateTime t)
+            File.SetLastWriteTimeUtc(path, t);
+        return path;
+    }
+
+    private string MakeDir(string name, params (string File, int Bytes)[] files)
+    {
+        var path = Path.Combine(_root, name);
+        Directory.CreateDirectory(path);
+        foreach (var (file, bytes) in files)
+            File.WriteAllBytes(Path.Combine(path, file), new byte[bytes]);
+        return path;
+    }
+
+    private static string[] Names(string[] paths) => paths.Select(Path.GetFileName).ToArray()!;
+
+    // ---- Name ----
+
+    [Fact]
+    public void Name_Asc_OrdersByName()
+    {
+        var c = MakeFile("c.txt", 1);
+        var a = MakeFile("a.txt", 1);
+        var b = MakeFile("b.txt", 1);
+
+        var result = FileSystemSorter.Sort([c, a, b], SortByType.Name, OrderByType.Asc);
+
+        Assert.Equal(["a.txt", "b.txt", "c.txt"], Names(result));
+    }
+
+    [Fact]
+    public void Name_Desc_IsReverseOfAsc()
+    {
+        var c = MakeFile("c.txt", 1);
+        var a = MakeFile("a.txt", 1);
+        var b = MakeFile("b.txt", 1);
+
+        var result = FileSystemSorter.Sort([a, b, c], SortByType.Name, OrderByType.Desc);
+
+        Assert.Equal(["c.txt", "b.txt", "a.txt"], Names(result));
+    }
+
+    // ---- Size ----
+
+    [Fact]
+    public void Size_Asc_OrdersBySmallestFirst()
+    {
+        var big = MakeFile("big", 300);
+        var small = MakeFile("small", 10);
+        var mid = MakeFile("mid", 50);
+
+        var result = FileSystemSorter.Sort([big, small, mid], SortByType.Size, OrderByType.Asc);
+
+        Assert.Equal(["small", "mid", "big"], Names(result));
+    }
+
+    [Fact]
+    public void Size_Desc_OrdersByLargestFirst()
+    {
+        var big = MakeFile("big", 300);
+        var small = MakeFile("small", 10);
+        var mid = MakeFile("mid", 50);
+
+        var result = FileSystemSorter.Sort([small, mid, big], SortByType.Size, OrderByType.Desc);
+
+        Assert.Equal(["big", "mid", "small"], Names(result));
+    }
+
+    [Fact]
+    public void Size_Directory_UsesRecursiveTotal()
+    {
+        // The directory "big" holds 1000 bytes in total, even though it has a single entry.
+        var big = MakeDir("big", ("inner.bin", 600), ("more.bin", 400));
+        var mid = MakeFile("mid", 500);
+        var small = MakeDir("small", ("tiny.bin", 10));
+
+        var result = FileSystemSorter.Sort([big, mid, small], SortByType.Size, OrderByType.Asc);
+
+        Assert.Equal(["small", "mid", "big"], Names(result));
+    }
+
+    // ---- Modified ----
+
+    [Fact]
+    public void Modified_Asc_OldestFirst()
+    {
+        var newest = MakeFile("newest", 1, new DateTime(2022, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var oldest = MakeFile("oldest", 1, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var middle = MakeFile("middle", 1, new DateTime(2021, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+
+        var result = FileSystemSorter.Sort([newest, oldest, middle], SortByType.Modified, OrderByType.Asc);
+
+        Assert.Equal(["oldest", "middle", "newest"], Names(result));
+    }
+
+    [Fact]
+    public void Modified_Desc_NewestFirst()
+    {
+        var newest = MakeFile("newest", 1, new DateTime(2022, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var oldest = MakeFile("oldest", 1, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var middle = MakeFile("middle", 1, new DateTime(2021, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+
+        var result = FileSystemSorter.Sort([oldest, newest, middle], SortByType.Modified, OrderByType.Desc);
+
+        Assert.Equal(["newest", "middle", "oldest"], Names(result));
+    }
+
+    // ---- Edge cases ----
+
+    [Fact]
+    public void EmptyInput_ReturnsEmpty()
+    {
+        foreach (var sortBy in Enum.GetValues<SortByType>())
+        {
+            Assert.Empty(FileSystemSorter.Sort([], sortBy, OrderByType.Asc));
+            Assert.Empty(FileSystemSorter.Sort([], sortBy, OrderByType.Desc));
+        }
+    }
+
+    [Fact]
+    public void SingleItem_ReturnsSameItem()
+    {
+        var only = MakeFile("only", 5);
+
+        var result = FileSystemSorter.Sort([only], SortByType.Size, OrderByType.Desc);
+
+        Assert.Equal([only], result);
+    }
+}
