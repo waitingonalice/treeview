@@ -12,9 +12,12 @@ class FileSystemSorter()
                 return [.. children.OrderBy(File.GetLastWriteTime).Reverse()];
 
             case SortByType.Size:
+                string[] ordered = [.. children.OrderBy(FileSystemHelper.GetSize)];
                 if (orderBy == OrderByType.Asc)
-                    return [.. children.OrderBy(FileSystemHelper.GetSize)];
-                return [.. children.OrderBy(FileSystemHelper.GetSize).Reverse()];
+                    return ordered;
+                var files = ordered.Where(path => !Directory.Exists(path)).Reverse();
+                var dirs = ordered.Where(Directory.Exists);
+                return [.. files, .. dirs];
 
             default:
                 if (orderBy == OrderByType.Asc)

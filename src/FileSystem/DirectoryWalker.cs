@@ -58,7 +58,6 @@ class DirectoryWalker(string cwd, int maxDepth, SortByType sortBy, OrderByType o
             for (int i = children.Length - 1; i >= 0; i--)
             {
                 string childPath = children[i];
-                string child = Path.GetFileName(childPath);
 
                 // a prefix is represented as a column.
                 // child will inherit the parent prefix and display it for that particular row
@@ -73,7 +72,7 @@ class DirectoryWalker(string cwd, int maxDepth, SortByType sortBy, OrderByType o
 
                 stack.Push(
                     new Node(
-                        name: child,
+                        name: Path.GetFileName(childPath),
                         depth: depth,
                         path: childPath,
                         isSymlink: FileSystemHelper.IsSymlink(childPath),

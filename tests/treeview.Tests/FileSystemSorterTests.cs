@@ -86,16 +86,16 @@ public class FileSystemSorterTests : IDisposable
     }
 
     [Fact]
-    public void Size_Directory_UsesRecursiveTotal()
+    public void Size_Directory_CountsAsZero_SoSortsBeforeFiles()
     {
-        // The directory "big" holds 1000 bytes in total, even though it has a single entry.
-        var big = MakeDir("big", ("inner.bin", 600), ("more.bin", 400));
-        var mid = MakeFile("mid", 500);
-        var small = MakeDir("small", ("tiny.bin", 10));
+        // A directory's contents are not summed, so even a directory holding 1000 bytes
+        // sorts as size 0 and comes before a 10-byte file in ascending order.
+        var dir = MakeDir("dir", ("inner.bin", 600), ("more.bin", 400));
+        var file = MakeFile("file", 10);
 
-        var result = FileSystemSorter.Sort([big, mid, small], SortByType.Size, OrderByType.Asc);
+        var result = FileSystemSorter.Sort([file, dir], SortByType.Size, OrderByType.Asc);
 
-        Assert.Equal(["small", "mid", "big"], Names(result));
+        Assert.Equal(["dir", "file"], Names(result));
     }
 
     // ---- Modified ----

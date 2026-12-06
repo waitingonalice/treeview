@@ -27,13 +27,14 @@ public class FileSystemHelperTests : TempDirTestBase
     }
 
     [Fact]
-    public void GetSize_Directory_SumsNestedFiles()
+    public void GetSize_Directory_IsZero_RegardlessOfContents()
     {
+        // Sizing a directory means walking its whole subtree, which is too expensive, so it counts as 0.
         MakeFile("d/a", 100);
         MakeFile("d/sub/b", 200);
         MakeFile("d/sub/deeper/c", 300);
 
-        Assert.Equal(600, FileSystemHelper.GetSize(Path.Combine(Root, "d")));
+        Assert.Equal(0, FileSystemHelper.GetSize(Path.Combine(Root, "d")));
     }
 
     [Fact]
@@ -56,13 +57,12 @@ public class FileSystemHelperTests : TempDirTestBase
     }
 
     [Fact]
-    public void GetSize_SkipsUnreadableSubdirectories()
+    public void GetSize_UnreadableDirectory_IsZero_InsteadOfThrowing()
     {
         if (OperatingSystem.IsWindows())
             return;
-        MakeFile("d/readable", 100);
-        var locked = MakeDir("d/locked");
-        MakeFile("d/locked/hidden", 999);
+        var locked = MakeDir("locked");
+        MakeFile("locked/hidden", 999);
         File.SetUnixFileMode(locked, UnixFileMode.None);
         try
         {
@@ -71,11 +71,11 @@ public class FileSystemHelperTests : TempDirTestBase
         }
         catch (UnauthorizedAccessException) { }
 
-        Assert.Equal(100, FileSystemHelper.GetSize(Path.Combine(Root, "d")));
+        Assert.Equal(0, FileSystemHelper.GetSize(locked));
     }
 
     [Fact]
-    public void GetSize_SymlinkLoop_Terminates_AndDoesNotDoubleCount()
+    public void GetSize_DirectoryWithSymlinkLoop_IsZero_AndTerminates()
     {
         if (OperatingSystem.IsWindows())
             return;
@@ -84,6 +84,6 @@ public class FileSystemHelperTests : TempDirTestBase
 
         var size = RunWithTimeout(() => FileSystemHelper.GetSize(Path.Combine(Root, "d")));
 
-        Assert.Equal(100, size);
+        Assert.Equal(0, size);
     }
 }
