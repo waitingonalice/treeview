@@ -12,7 +12,7 @@ tvt
 
 ## Install
 
-The binaries are self-contained, so **you do not need .NET installed**. Download the archive for your platform from the [latest release](https://github.com/waitingonalice/treeview/releases/latest), extract it, and put `tv` in a folder on your `PATH`.
+The binaries are self-contained, so **you do not need .NET installed**. Download the archive for your platform from the [latest release](https://github.com/waitingonalice/treeview/releases/latest), extract it, and put `tv` in a folder on your `PATH`. Windows users can skip this and use the [one-line installer](#windows).
 
 | Platform              | Asset                   |
 | --------------------- | ----------------------- |
@@ -73,21 +73,24 @@ Troubleshooting:
 
 ### Windows
 
-1. Unzip `tv-win-x64.zip`. It contains `tv.exe`.
-2. Move `tv.exe` to a folder you will keep, for example `C:\Tools\tv`.
-3. Add that folder to your `PATH`:
-   1. Press the Windows key and search for **Edit environment variables for your account**.
-   2. Select **Path** under user variables and click **Edit**.
-   3. Click **New**, paste `C:\Tools\tv`, and click **OK** on every dialog.
-4. Open a **new** terminal. Terminals that were already open do not see the change.
-5. Check that it works:
+Run this in PowerShell. It downloads the latest release, installs `tv.exe` to `%LOCALAPPDATA%\Programs	v` and adds that folder to your user `PATH`. No administrator rights and no .NET are needed.
 
-   ```powershell
-   tv --version
-   tv .\ --depth 1
-   ```
+```powershell
+irm https://raw.githubusercontent.com/waitingonalice/treeview/master/scripts/install.ps1 | iex
+```
 
-Windows SmartScreen may warn about an unrecognized app because the binary is unsigned. Choose **More info**, then **Run anyway**.
+If using curl:
+
+```powershell
+curl.exe -fsSL https://raw.githubusercontent.com/waitingonalice/treeview/master/scripts/install.ps1 | powershell -NoProfile -ExecutionPolicy Bypass -Command -
+```
+
+Open a **new** terminal afterwards, then check it:
+
+```powershell
+tv --version
+tv .\ --depth 1
+```
 
 ### Update and uninstall
 
@@ -97,7 +100,11 @@ To update, download the new release and replace the `tv` file. To uninstall, del
 rm ~/.local/bin/tv        # macOS and Linux
 ```
 
-On Windows, delete `tv.exe` and remove its folder from your `PATH`. Leaving a stale `PATH` entry is harmless.
+On Windows, update by running the install command again. To uninstall, which also removes the `PATH` entry:
+
+```powershell
+irm https://raw.githubusercontent.com/waitingonalice/treeview/master/scripts/uninstall.ps1 | iex
+```
 
 ## Usage
 
