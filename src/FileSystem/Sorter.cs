@@ -1,28 +1,36 @@
 using Treeview.Options;
 
-class FileSystemSorter()
+interface IFileSystemSorter
 {
-    public static string[] Sort(string[] children, SortByType sortBy, OrderByType orderBy)
+    string[] Sort(string[] children);
+}
+
+class FileSystemSorter(SortByType sortBy, OrderByType orderBy) : IFileSystemSorter
+{
+    private readonly SortByType sortBy = sortBy;
+    private readonly OrderByType orderBy = orderBy;
+
+    public string[] Sort(string[] items)
     {
-        switch (sortBy)
+        switch (this.sortBy)
         {
             case SortByType.Modified:
-                if (orderBy == OrderByType.Asc)
-                    return [.. children.OrderBy(File.GetLastWriteTime)];
-                return [.. children.OrderBy(File.GetLastWriteTime).Reverse()];
+                if (this.orderBy == OrderByType.Asc)
+                    return [.. items.OrderBy(File.GetLastWriteTime)];
+                return [.. items.OrderBy(File.GetLastWriteTime).Reverse()];
 
             case SortByType.Size:
-                string[] ordered = [.. children.OrderBy(FileSystemHelper.GetSize)];
-                if (orderBy == OrderByType.Asc)
+                string[] ordered = [.. items.OrderBy(FileSystemHelper.GetSize)];
+                if (this.orderBy == OrderByType.Asc)
                     return ordered;
                 var files = ordered.Where(path => !Directory.Exists(path)).Reverse();
                 var dirs = ordered.Where(Directory.Exists);
                 return [.. files, .. dirs];
 
             default:
-                if (orderBy == OrderByType.Asc)
-                    return [.. children.OrderBy(entry => entry)];
-                return [.. children.OrderBy(entry => entry).Reverse()];
+                if (this.orderBy == OrderByType.Asc)
+                    return [.. items.OrderBy(entry => entry)];
+                return [.. items.OrderBy(entry => entry).Reverse()];
         }
     }
 }

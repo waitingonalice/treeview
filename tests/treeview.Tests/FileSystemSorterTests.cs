@@ -42,7 +42,7 @@ public class FileSystemSorterTests : IDisposable
         var a = MakeFile("a.txt", 1);
         var b = MakeFile("b.txt", 1);
 
-        var result = FileSystemSorter.Sort([c, a, b], SortByType.Name, OrderByType.Asc);
+        var result = new FileSystemSorter(SortByType.Name, OrderByType.Asc).Sort([c, a, b]);
 
         Assert.Equal(["a.txt", "b.txt", "c.txt"], Names(result));
     }
@@ -54,7 +54,7 @@ public class FileSystemSorterTests : IDisposable
         var a = MakeFile("a.txt", 1);
         var b = MakeFile("b.txt", 1);
 
-        var result = FileSystemSorter.Sort([a, b, c], SortByType.Name, OrderByType.Desc);
+        var result = new FileSystemSorter(SortByType.Name, OrderByType.Desc).Sort([a, b, c]);
 
         Assert.Equal(["c.txt", "b.txt", "a.txt"], Names(result));
     }
@@ -68,7 +68,7 @@ public class FileSystemSorterTests : IDisposable
         var small = MakeFile("small", 10);
         var mid = MakeFile("mid", 50);
 
-        var result = FileSystemSorter.Sort([big, small, mid], SortByType.Size, OrderByType.Asc);
+        var result = new FileSystemSorter(SortByType.Size, OrderByType.Asc).Sort([big, small, mid]);
 
         Assert.Equal(["small", "mid", "big"], Names(result));
     }
@@ -80,7 +80,7 @@ public class FileSystemSorterTests : IDisposable
         var small = MakeFile("small", 10);
         var mid = MakeFile("mid", 50);
 
-        var result = FileSystemSorter.Sort([small, mid, big], SortByType.Size, OrderByType.Desc);
+        var result = new FileSystemSorter(SortByType.Size, OrderByType.Desc).Sort([small, mid, big]);
 
         Assert.Equal(["big", "mid", "small"], Names(result));
     }
@@ -93,7 +93,7 @@ public class FileSystemSorterTests : IDisposable
         var dir = MakeDir("dir", ("inner.bin", 600), ("more.bin", 400));
         var file = MakeFile("file", 10);
 
-        var result = FileSystemSorter.Sort([file, dir], SortByType.Size, OrderByType.Asc);
+        var result = new FileSystemSorter(SortByType.Size, OrderByType.Asc).Sort([file, dir]);
 
         Assert.Equal(["dir", "file"], Names(result));
     }
@@ -107,7 +107,7 @@ public class FileSystemSorterTests : IDisposable
         var oldest = MakeFile("oldest", 1, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         var middle = MakeFile("middle", 1, new DateTime(2021, 1, 1, 0, 0, 0, DateTimeKind.Utc));
 
-        var result = FileSystemSorter.Sort([newest, oldest, middle], SortByType.Modified, OrderByType.Asc);
+        var result = new FileSystemSorter(SortByType.Modified, OrderByType.Asc).Sort([newest, oldest, middle]);
 
         Assert.Equal(["oldest", "middle", "newest"], Names(result));
     }
@@ -119,7 +119,7 @@ public class FileSystemSorterTests : IDisposable
         var oldest = MakeFile("oldest", 1, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         var middle = MakeFile("middle", 1, new DateTime(2021, 1, 1, 0, 0, 0, DateTimeKind.Utc));
 
-        var result = FileSystemSorter.Sort([oldest, newest, middle], SortByType.Modified, OrderByType.Desc);
+        var result = new FileSystemSorter(SortByType.Modified, OrderByType.Desc).Sort([oldest, newest, middle]);
 
         Assert.Equal(["newest", "middle", "oldest"], Names(result));
     }
@@ -131,8 +131,8 @@ public class FileSystemSorterTests : IDisposable
     {
         foreach (var sortBy in Enum.GetValues<SortByType>())
         {
-            Assert.Empty(FileSystemSorter.Sort([], sortBy, OrderByType.Asc));
-            Assert.Empty(FileSystemSorter.Sort([], sortBy, OrderByType.Desc));
+            Assert.Empty(new FileSystemSorter(sortBy, OrderByType.Asc).Sort([]));
+            Assert.Empty(new FileSystemSorter(sortBy, OrderByType.Desc).Sort([]));
         }
     }
 
@@ -141,7 +141,7 @@ public class FileSystemSorterTests : IDisposable
     {
         var only = MakeFile("only", 5);
 
-        var result = FileSystemSorter.Sort([only], SortByType.Size, OrderByType.Desc);
+        var result = new FileSystemSorter(SortByType.Size, OrderByType.Desc).Sort([only]);
 
         Assert.Equal([only], result);
     }

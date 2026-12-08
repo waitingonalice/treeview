@@ -11,7 +11,11 @@ public class DirectoryWalkerTests : TempDirTestBase
         SortByType sortBy = SortByType.Name,
         OrderByType orderBy = OrderByType.Asc,
         string? path = null
-    ) => new DirectoryWalker(path ?? Root, maxDepth, sortBy, orderBy).Traverse();
+    ) => new DirectoryWalker(
+        path ?? Root,
+        maxDepth,
+        new FileSystemSorter(sortBy, orderBy)
+    ).Traverse();
 
     // ---- Sorting through the walker (the way the app really calls the sorter) ----
 

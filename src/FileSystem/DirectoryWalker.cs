@@ -1,12 +1,10 @@
 using Treeview.Models;
 using Treeview.Options;
 
-class DirectoryWalker(string cwd, int maxDepth, SortByType sortBy, OrderByType orderBy)
+class DirectoryWalker(string cwd, int maxDepth, FileSystemSorter sorter)
 {
     private readonly string Cwd = cwd;
     private readonly int MaxDepth = maxDepth;
-    private readonly SortByType SortBy = sortBy; // TODO: integrate sortorder logic
-    private readonly OrderByType OrderBy = orderBy; // TODO: integrate sortorder logic
 
     private static string[] GetChildren(string path)
     {
@@ -49,11 +47,7 @@ class DirectoryWalker(string cwd, int maxDepth, SortByType sortBy, OrderByType o
             if (curr.IsSymlink || !curr.IsDir)
                 continue;
 
-            var children = FileSystemSorter.Sort(
-                DirectoryWalker.GetChildren(curr.Path),
-                this.SortBy,
-                this.OrderBy
-            );
+            var children = sorter.Sort(DirectoryWalker.GetChildren(curr.Path));
 
             for (int i = children.Length - 1; i >= 0; i--)
             {

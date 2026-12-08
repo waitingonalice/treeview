@@ -38,8 +38,10 @@ class Program
             var tree = new DirectoryWalker(
                 cwd: path,
                 maxDepth: maxDepth,
-                sortBy: sortBy,
-                orderBy: orderBy
+                sorter: new FileSystemSorter(
+                  sortBy,
+                  orderBy
+                )
             ).Traverse();
 
             TreePrinter.Print(tree);
